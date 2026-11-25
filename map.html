@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Denver Restroom Map — Period Exchange</title>
+  <meta name="description" content="Find public restrooms in Denver with free tampons and pads, and tell us what you find." />
+  <link rel="icon" href="assets/logo-icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Rubik:wght@400;500;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="styles.css?v=434367" />
+  <style>
+    .map-intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+    .map-intro p { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.45; max-width: 46ch; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .legend button { font: 500 13px/1 var(--grotesk); text-transform: uppercase; letter-spacing: .03em; display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+    .legend button[aria-pressed=false] { opacity: .4; text-decoration: line-through; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
+    .dot.partner { background: var(--red); } .dot.stocked { background: var(--orange); }
+    .dot.out { background: var(--cream); border-style: dashed; } .dot.unknown { background: var(--lavender); }
+    .map-wrap { position: relative; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+    #map { height: min(72vh, 680px); min-height: 420px; background: var(--cream); }
+    .map-tools { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .map-tools .pill { background: var(--cream); color: var(--ink); border-color: var(--ink); padding: 10px 16px; font-size: 13px; }
+    .map-tools .pill:hover { background: var(--ink); color: var(--cream); }
+    .map-tools .pill.on { background: var(--red); color: var(--cream); border-color: var(--red); }
+    .placing-tip { position: absolute; z-index: 500; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: var(--cream);
+      font: 500 14px/1.3 var(--grotesk); padding: 12px 18px; border-radius: 999px; text-align: center; max-width: calc(100% - 32px); }
+    .leaflet-container { font-family: var(--chunky); }
+    .leaflet-popup-content-wrapper { border-radius: 18px; border: 1.5px solid var(--ink); background: var(--cream); box-shadow: 4px 4px 0 var(--ink); }
+    .leaflet-popup-tip { background: var(--cream); }
+    .leaflet-popup-content { margin: 16px 18px; font-size: 14px; line-height: 1.4; min-width: 200px; }
+    .pop h3 { font: 600 17px/1.15 var(--grotesk); margin-bottom: 6px; }
+    .pop .status { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--grotesk); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+    .pop .meta { color: #5a5550; font-size: 13px; margin-bottom: 10px; }
+    .pop .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pop button, .pop a.dir { font: 500 12px/1 var(--grotesk); text-transform: uppercase; letter-spacing: .03em; padding: 8px 11px; border-radius: 999px;
+      border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; }
+    .pop button:hover, .pop a.dir:hover { background: var(--ink); color: var(--cream); }
+    .report-form select { font: 400 17px/1.3 var(--chunky); color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; padding: 10px 18px; flex-basis: 100%; }
+    .report-form .picked { font: 500 14px/1.35 var(--grotesk); padding: 12px 16px; border: 1.5px dashed currentColor; border-radius: 16px; }
+    .report-form .picked strong { display: block; font-size: 16px; }
+    .report-form .form-note { color: var(--ink); font-weight: 500; }
+    .fine { font-size: 13px; opacity: .75; margin-top: 18px; max-width: 60ch; }
+    @media (max-width: 760px) {
+      .map-intro { grid-template-columns: 1fr; }
+      #map { height: 64vh; }
+      .map-tools { top: auto; bottom: 12px; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo"><img src="assets/logo-script.webp" alt="Period Exchange" /></a>
+    <nav class="header-actions" aria-label="Get involved">
+      <a href="index.html" class="pill pill-home">&larr; Home</a>
+      <a href="#report" class="pill pill-cta">Report a restroom</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="page bg-pink">
+      <div class="page-body map-intro">
+        <div>
+          <p class="kicker" style="text-align:left; margin-bottom: 12px">Denver · community map</p>
+          <h1 class="headline">Where are the free pads?</h1>
+        </div>
+        <div>
+          <p>Public restrooms around Denver, and which ones have free tampons and pads. Spotted some (or found the box empty)? Tap a pin and tell us. We check every report before it goes on the map.</p>
+          <div class="legend" role="group" aria-label="Show or hide pins">
+            <button type="button" data-status="partner" aria-pressed="true"><span class="dot partner"></span>Period Exchange</button>
+            <button type="button" data-status="stocked" aria-pressed="true"><span class="dot stocked"></span>Has products</button>
+            <button type="button" data-status="out" aria-pressed="true"><span class="dot out"></span>Reported empty</button>
+            <button type="button" data-status="unknown" aria-pressed="true"><span class="dot unknown"></span>Not checked yet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="map-wrap">
+      <div id="map" role="region" aria-label="Map of Denver restrooms"></div>
+      <div class="map-tools">
+        <button type="button" class="pill" id="locateBtn">Near me</button>
+        <button type="button" class="pill" id="addBtn">+ Add a restroom</button>
+      </div>
+      <p class="placing-tip" id="placingTip" hidden>Tap the map where the restroom is</p>
+    </div>
+
+    <!-- Reports are emailed to sarah@periodexchange.com via Web3Forms. Approve one by adding its JSON line to restrooms.json. -->
+    <section class="page bg-yellow" id="report">
+      <div class="page-body contact-grid">
+        <div>
+          <h2 class="headline md">Tell us what you found</h2>
+          <p class="kicker" style="text-align:left; margin-top: 10px">Takes 20 seconds</p>
+          <p class="fine">Pick a pin on the map, or use <strong>+ Add a restroom</strong> to drop a new one. Reports show up after a quick check, usually within a few days. No account needed, and your email is optional.</p>
+        </div>
+
+        <form class="contact-form report-form" id="reportForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="59888fce-a94a-423c-b815-287d5a131437" />
+          <input type="hidden" name="subject" value="Restroom map report" />
+          <input type="hidden" name="from_name" value="Period Exchange restroom map" />
+          <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="hidden" name="restroom_id" />
+          <input type="hidden" name="lat" />
+          <input type="hidden" name="lng" />
+
+          <div class="picked" id="picked">No restroom picked yet. Tap a pin on the map, or add a new one.</div>
+
+          <label class="big">Place name <span class="req">(e.g. "Denver Central Library, 2nd floor")</span><input type="text" name="place" maxlength="120" /></label>
+
+          <label class="big">What did you find? <span class="req">(required)</span>
+            <select name="found" required>
+              <option value="">Choose one</option>
+              <option value="stocked">Free tampons and/or pads</option>
+              <option value="out">A dispenser or basket, but it was empty</option>
+              <option value="paid">Only a coin-op machine</option>
+              <option value="none">Nothing at all</option>
+            </select>
+          </label>
+
+          <fieldset>
+            <legend>Products there</legend>
+            <label class="check"><input type="checkbox" name="products" value="pads" /> Pads</label>
+            <label class="check"><input type="checkbox" name="products" value="tampons" /> Tampons</label>
+          </fieldset>
+
+          <label class="big">Anything else? <span class="req">(optional: which stall, hours, access)</span><textarea name="message" rows="3" maxlength="600"></textarea></label>
+          <label class="big">Email <span class="req">(optional, only if you're happy for us to follow up)</span><input type="email" name="email" /></label>
+
+          <button type="submit" class="pill">Send report</button>
+          <p class="form-note" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="page bg-cream">
+      <div class="page-body">
+        <p class="fine" style="margin-top:0">Restroom locations come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> and community reports. "Not checked yet" means nobody has told us what's there. Products can run out, so treat every pin as a best guess. Run a business with a restroom? <a href="business.html">Get free products from us</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; <span id="year"></span> Period Exchange</span>
+    <span class="footer-links"><a href="mailto:sarah@periodexchange.com">sarah@periodexchange.com</a></span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="map.js?v=1"></script>
+</body>
+</html>
