@@ -1,7 +1,7 @@
 // Denver restroom map: pins from restrooms.json, reports go to Sarah by email (Web3Forms) for approval.
 const COLORS = {
   partner: { fill: '#e2372a', label: 'Period Exchange: always stocked', r: 10 },
-  stocked: { fill: '#f0522d', label: 'Has free products', r: 8 },
+  stocked: { fill: '#f0ec22', label: 'Has free products', r: 8 },
   out:     { fill: '#fff6ed', label: 'Reported empty', r: 7, dash: '3 3' },
   unknown: { fill: '#d9d0fa', label: 'Not checked yet', r: 6 },
 };
@@ -29,7 +29,8 @@ function popupHtml(r) {
   if (r.wheelchair) bits.push('Wheelchair accessible');
   if (r.notes) bits.push(esc(r.notes));
   return `<div class="pop">
-    <h3>${esc(r.name)}</h3>
+    <h3>${esc(r.place || r.name)}</h3>
+    <div class="addr">${r.address ? esc(r.address) : 'Finding the address…'}</div>
     <div class="status"><span class="dot ${esc(r.status)}"></span>${c.label}</div>
     ${bits.length ? `<div class="meta">${bits.join(' · ')}</div>` : ''}
     <div class="row">
@@ -39,15 +40,34 @@ function popupHtml(r) {
     </div></div>`;
 }
 
+// Look up the nearby place and street address (OpenStreetMap Nominatim), once per pin
+const PLACE_KEYS = ['amenity', 'leisure', 'park', 'tourism', 'shop', 'building', 'office', 'aeroway', 'railway', 'public_transport'];
+function geocode(r) {
+  if (!r._geo) r._geo = fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${r.lat}&lon=${r.lng}`)
+    .then(res => res.json())
+    .then(g => {
+      const a = g.address || {};
+      const place = g.name || PLACE_KEYS.map(k => a[k]).find(Boolean) || '';
+      const street = [a.house_number, a.road].filter(Boolean).join(' ');
+      const area = a.neighbourhood || a.suburb || '';
+      const city = a.city || a.town || a.village || '';
+      r.address = [street === place ? '' : street, area, city].filter(Boolean).join(', ') || 'Address not found';
+      if (place && (!r.name || r.name === 'Public restroom')) r.place = place;
+      return r;
+    })
+    .catch(() => { r.address = ''; r._geo = null; return r; });
+  return r._geo;
+}
+
 function pick(r, found) {
   form.restroom_id.value = r.id || 'new';
   form.lat.value = (+r.lat).toFixed(6);
   form.lng.value = (+r.lng).toFixed(6);
-  if (r.id && r.name !== 'Public restroom') form.place.value = r.name;
-  else if (r.id) form.place.value = '';
+  const title = r.place || (r.name !== 'Public restroom' ? r.name : '');
+  form.place.value = title ? title + (r.address ? ` (${r.address})` : '') : (r.address || '');
   picked.innerHTML = r.id
-    ? `<strong>${esc(r.name)}</strong>Picked from the map (${form.lat.value}, ${form.lng.value})`
-    : `<strong>New restroom</strong>Pin dropped at ${form.lat.value}, ${form.lng.value}. Drag it if it's not quite right.`;
+    ? `<strong>${esc(r.place || r.name)}</strong>${r.address ? esc(r.address) : `Picked from the map (${form.lat.value}, ${form.lng.value})`}`
+    : `<strong>New restroom</strong>${r.address ? esc(r.address) + '. ' : `Pin dropped at ${form.lat.value}, ${form.lng.value}. `}Drag it if it's not quite right.`;
   if (found) form.found.value = found;
   document.getElementById('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => form.place.focus({ preventScroll: true }), 600);
@@ -58,9 +78,11 @@ function addPin(r) {
   const m = L.circleMarker([r.lat, r.lng], {
     radius: c.r, color: '#161b18', weight: 2, fillColor: c.fill, fillOpacity: 1, dashArray: c.dash || null,
   }).bindPopup(popupHtml(r));
+  const wire = popup => popup.getElement().querySelectorAll('[data-report]').forEach(b =>
+    b.addEventListener('click', () => { map.closePopup(); pick(r, b.dataset.report); }));
   m.on('popupopen', e => {
-    e.popup.getElement().querySelectorAll('[data-report]').forEach(b =>
-      b.addEventListener('click', () => { map.closePopup(); pick(r, b.dataset.report); }));
+    wire(e.popup);
+    if (!r.address) geocode(r).then(() => { if (m.isPopupOpen()) { m.setPopupContent(popupHtml(r)); wire(m.getPopup()); } });
   });
   m.addTo(layers[r.status] || layers.unknown);
 }
@@ -107,7 +129,11 @@ map.on('click', e => {
   placing = false; addBtn.classList.remove('on'); addBtn.textContent = '+ Add a restroom'; tip.hidden = true; map.getContainer().style.cursor = '';
   if (draftPin) draftPin.remove();
   draftPin = L.marker(e.latlng, { draggable: true }).addTo(map);
-  const update = () => { const p = draftPin.getLatLng(); pick({ lat: p.lat, lng: p.lng }); };
+  const update = () => {
+    const p = draftPin.getLatLng(); const r = { lat: p.lat, lng: p.lng };
+    pick(r);
+    geocode(r).then(() => { if (draftPin && draftPin.getLatLng().equals(p)) pick(r); });
+  };
   draftPin.on('dragend', update);
   update();
 });

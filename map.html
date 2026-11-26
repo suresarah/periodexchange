@@ -19,7 +19,7 @@
       padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
     .legend button[aria-pressed=false] { opacity: .4; text-decoration: line-through; }
     .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
-    .dot.partner { background: var(--red); } .dot.stocked { background: var(--orange); }
+    .dot.partner { background: var(--red); } .dot.stocked { background: var(--yellow); }
     .dot.out { background: var(--cream); border-style: dashed; } .dot.unknown { background: var(--lavender); }
     .map-wrap { position: relative; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
     #map { height: min(72vh, 680px); min-height: 420px; background: var(--cream); }
@@ -34,6 +34,7 @@
     .leaflet-popup-tip { background: var(--cream); }
     .leaflet-popup-content { margin: 16px 18px; font-size: 14px; line-height: 1.4; min-width: 200px; }
     .pop h3 { font: 600 17px/1.15 var(--grotesk); margin-bottom: 6px; }
+    .pop .addr { font-size: 13px; line-height: 1.35; margin-bottom: 8px; }
     .pop .status { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--grotesk); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
     .pop .meta { color: #5a5550; font-size: 13px; margin-bottom: 10px; }
     .pop .row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -150,6 +151,6 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="map.js?v=1"></script>
+  <script src="map.js?v=4"></script>
 </body>
 </html>
