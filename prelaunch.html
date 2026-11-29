@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Back the Pilot — Period Exchange</title>
+  <meta name="description" content="Help launch free tampons and pads in Denver restrooms. Join the prelaunch list for Period Exchange's pilot." />
+  <link rel="icon" href="assets/logo-icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Rubik:wght@400;500;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=434367" />
+  <style>
+    .pre-intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+    .pre-intro p { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.45; max-width: 46ch; }
+    .pre-art img { width: min(100%, 300px); margin: 0 auto; }
+    .fine { font-size: 13px; opacity: .75; margin-top: 18px; max-width: 60ch; }
+    .buy-list { list-style: none; display: grid; gap: 10px; max-width: 640px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; }
+    .buy-list li { padding-left: 1.1em; text-indent: -1.1em; }
+    .buy-list li::before { content: '♥  '; color: var(--red); }
+    .tiers { list-style: none; display: grid; gap: 14px; max-width: 640px; }
+    .tiers li { border-top: 1.5px solid currentColor; padding-top: 12px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; }
+    .tiers strong { font-family: var(--grotesk); font-weight: 700; }
+    .prelaunch-form .form-note { color: var(--ink); font-weight: 500; }
+    @media (max-width: 760px) {
+      .pre-intro { grid-template-columns: 1fr; }
+      .pre-art img { width: min(72%, 240px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo"><img src="assets/logo-script.webp" alt="Period Exchange" /></a>
+    <nav class="header-actions" aria-label="Get involved">
+      <a href="index.html" class="pill pill-home">&larr; Home</a>
+      <a href="map.html" class="pill">Restroom map</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="page bg-pink">
+      <div class="page-body pre-intro">
+        <div>
+          <p class="kicker" style="text-align:left; margin-bottom: 12px">Denver · the pilot is coming</p>
+          <h1 class="headline">Free pads are coming.</h1>
+          <p style="margin-top: 18px">Period Exchange puts free tampons and pads in public restrooms, paid for by sponsors. Our Denver pilot stocks five restrooms for eight weeks, and it launches soon on <a href="https://www.ifundwomen.com/" target="_blank" rel="noopener">iFundWomen</a>. Leave your email and be first to back it.</p>
+        </div>
+        <div class="pre-art">
+          <img src="assets/pad-character.png" alt="Period Exchange pad character holding a pad" />
+        </div>
+      </div>
+    </section>
+
+    <section class="page bg-yellow">
+      <div class="page-body">
+        <h2 class="headline md">What $2,000 buys</h2>
+        <ul class="buy-list" style="margin-top: 22px">
+          <li>Five dispensers, installed in five Denver restrooms.</li>
+          <li>The tampons and pads to keep them stocked for eight weeks.</li>
+          <li>Signage that thanks the sponsors who make it free.</li>
+        </ul>
+        <p style="margin-top: 22px; font-size: clamp(17px, 1.4vw, 21px); max-width: 46ch">Every $400 funds one restroom for the whole pilot.</p>
+      </div>
+    </section>
+
+    <section class="page bg-lavender">
+      <div class="page-body">
+        <h2 class="headline md">Back it when it launches</h2>
+        <ul class="tiers" style="margin-top: 22px">
+          <li><strong>$25</strong> — your name on our thank-you wall.</li>
+          <li><strong>$50</strong> — a thank-you kit.</li>
+          <li><strong>$100</strong> — your name on signage at one restroom for the pilot.</li>
+          <li><strong>$400</strong> — sponsor a dispenser, with your logo on signage beside it for the full pilot.</li>
+          <li><strong>$2,000</strong> — sponsor the whole pilot, with your logo at all five restrooms.</li>
+        </ul>
+        <p class="fine">Rewards open when the campaign goes live on iFundWomen. Venue names will be announced at launch.</p>
+      </div>
+    </section>
+
+    <section class="page bg-cream" id="signup">
+      <div class="page-body contact-grid">
+        <div>
+          <h2 class="headline md">Tell me when it launches</h2>
+          <p class="kicker" style="text-align:left; margin-top: 10px">One email, on launch day</p>
+          <p class="fine">No spam, and we never share your email. Rather give right now? Find us on Venmo as @periodexchange. Gifts to Period Exchange L.L.C. are not tax-deductible.</p>
+        </div>
+
+        <form class="contact-form prelaunch-form" id="prelaunchForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="59888fce-a94a-423c-b815-287d5a131437" />
+          <input type="hidden" name="subject" value="Prelaunch signup - Period Exchange pilot" />
+          <input type="hidden" name="from_name" value="Period Exchange prelaunch" />
+          <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <label class="big">First name <span class="req">(optional)</span><input type="text" name="first" maxlength="60" /></label>
+          <label class="big">Email <span class="req">(required)</span><input type="email" name="email" required /></label>
+
+          <fieldset>
+            <legend>I'm interested in</legend>
+            <label class="check"><input type="checkbox" name="interest" value="backer" /> Backing the campaign</label>
+            <label class="check"><input type="checkbox" name="interest" value="sponsor" /> Becoming a founding sponsor</label>
+            <label class="check"><input type="checkbox" name="interest" value="host" /> Hosting a dispenser at my business</label>
+            <label class="check"><input type="checkbox" name="interest" value="follow" /> Just following along</label>
+          </fieldset>
+
+          <label class="big">Anything else? <span class="req">(optional)</span><textarea name="message" rows="3" maxlength="600"></textarea></label>
+
+          <button type="submit" class="pill">Tell me when it launches</button>
+          <p class="form-note" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="page bg-cream">
+      <div class="page-body">
+        <p class="fine" style="margin-top:0">Period Exchange L.L.C. is a for-profit company, not a charity, so gifts are not tax-deductible. Pilot venues will be announced at launch. Products are joni products, and sponsor recognition appears on signage beside the dispensers, never on them.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; <span id="year"></span> Period Exchange</span>
+    <span class="footer-links">
+      <a href="https://www.linkedin.com/company/73796115/" target="_blank" rel="noopener" aria-label="Period Exchange on LinkedIn">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        LinkedIn
+      </a>
+      <a href="mailto:sarah@periodexchange.com">sarah@periodexchange.com</a>
+    </span>
+  </footer>
+
+  <script src="site.js?v=434367"></script>
+  <script>
+    // Send the prelaunch signup in the background so visitors stay on the page
+    const pre = document.getElementById('prelaunchForm');
+    if (pre) pre.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const note = pre.querySelector('.form-note');
+      const btn = pre.querySelector('button[type=submit]');
+      const data = new FormData(pre);
+      const interests = data.getAll('interest');
+      data.delete('interest');
+      data.set('interest', interests.join(', ') || 'Not specified');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      note.hidden = false; note.textContent = 'Sending, this can take a few seconds…';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const res = await fetch(pre.action, {
+          method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctrl.signal
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || String(json.success) === 'false') throw new Error(json.message || res.status);
+        note.textContent = "Thanks! We'll email you the day the campaign goes live.";
+        pre.reset();
+      } catch (err) {
+        const body = `Name: ${data.get('first') || ''}\nEmail: ${data.get('email')}\nInterested in: ${data.get('interest')}\n\n${data.get('message') || ''}`;
+        const mailto = `mailto:sarah@periodexchange.com?subject=${encodeURIComponent('Period Exchange prelaunch signup')}&body=${encodeURIComponent(body)}`;
+        note.innerHTML = `Our form couldn't send that just now. <a href="${mailto}">Send it by email instead</a>. Your message is already filled in.`;
+        location.href = mailto;
+      } finally {
+        clearTimeout(timer);
+      }
+      note.hidden = false;
+      btn.disabled = false; btn.textContent = 'Tell me when it launches';
+    });
+  </script>
+</body>
+</html>
