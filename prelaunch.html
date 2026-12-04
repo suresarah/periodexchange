@@ -22,6 +22,18 @@
     .tiers li { border-top: 1.5px solid currentColor; padding-top: 12px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; }
     .tiers strong { font-family: var(--grotesk); font-weight: 700; }
     .prelaunch-form .form-note { color: var(--ink); font-weight: 500; }
+    .pre-art { position: relative; padding: 24px 0; }
+    .pre-art .s { width: 13%; }
+    .pre-art .p-star   { left: 20%; top: 14%; width: 9%; }
+    .pre-art .p-burst  { left: 82%; top: 78%; width: 14%; }
+    .pre-art .p-squig  { left: 16%; top: 84%; width: 18%; }
+    .pre-art .p-spark  { left: 84%; top: 16%; width: 7%; }
+    .pre-buy { display: flex; flex-direction: column; height: 100%; }
+    .pre-buy .buddy { width: clamp(110px, 14vw, 180px); align-self: flex-end; margin-top: auto; padding-top: 24px; }
+    .pre-tiers { position: relative; }
+    .pre-tiers .heart { position: absolute; top: clamp(20px, 3vw, 44px); right: clamp(20px, 3vw, 48px); width: clamp(80px, 9vw, 130px); rotate: 8deg; }
+    .pattern-strip { height: clamp(90px, 10vw, 140px); background: #fff url('assets/pattern.webp') center / auto 200% repeat-x; border-top: 1.5px solid var(--ink); }
+    .spread + .pattern-strip { border-top: 1.5px solid var(--ink); }
     @media (max-width: 760px) {
       .pre-intro { grid-template-columns: 1fr; }
       .pre-art img { width: min(72%, 240px); }
@@ -48,13 +60,17 @@
         </div>
         <div class="pre-art">
           <img src="assets/pad-character.png" alt="Period Exchange pad character holding a pad" />
+          <img src="assets/star-yellow.webp" alt="" class="s p-star bob" />
+          <img src="assets/burst.webp" alt="" class="s p-burst spin" />
+          <img src="assets/squiggle.webp" alt="" class="s p-squig wiggle" />
+          <img src="assets/star-pink.webp" alt="" class="s p-spark bob-slow" />
         </div>
       </div>
     </section>
 
     <div class="spread">
     <section class="page bg-yellow">
-      <div class="page-body">
+      <div class="page-body pre-buy">
         <h2 class="headline md">What $2,000 buys</h2>
         <ul class="buy-list" style="margin-top: 22px">
           <li>Five dispensers, installed in five Denver restrooms.</li>
@@ -62,10 +78,12 @@
           <li>Signage that thanks the sponsors who make it free.</li>
         </ul>
         <p style="margin-top: 22px; font-size: clamp(17px, 1.4vw, 21px); max-width: 46ch">Every $400 funds one restroom for the whole pilot.</p>
+        <img src="assets/buddy-tampon.webp" alt="" class="buddy bob-slow" />
       </div>
     </section>
 
-    <section class="page bg-lavender">
+    <section class="page bg-lavender pre-tiers">
+      <img src="assets/heart.webp" alt="" class="heart" />
       <div class="page-body">
         <h2 class="headline md">Back it when it launches</h2>
         <ul class="tiers" style="margin-top: 22px">
@@ -81,12 +99,15 @@
 
     </div>
 
+    <div class="pattern-strip" role="img" aria-label="Period Exchange pattern of smiling pads, tampons and hearts"></div>
+
     <section class="page bg-cream" id="signup">
       <div class="page-body contact-grid">
         <div>
           <h2 class="headline md">Tell me when it launches</h2>
           <p class="kicker" style="text-align:left; margin-top: 10px">One email, on launch day</p>
           <p class="fine">No spam, and we never share your email. Rather give right now? Find us on Venmo as @periodexchange. Gifts to Period Exchange L.L.C. are not tax-deductible.</p>
+          <img src="assets/buddies.webp" alt="" class="contact-buddies" />
         </div>
 
         <form class="contact-form prelaunch-form" id="prelaunchForm" action="https://api.web3forms.com/submit" method="POST">
